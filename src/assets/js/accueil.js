@@ -22,7 +22,7 @@
       var r = s.getBoundingClientRect(), t = s.querySelector('.texte'); if (!t || r.bottom < -H || r.top > 2 * H) return;
       var sortie = (H - r.bottom) / (H * 0.4), entree = i ? r.top / (H * 0.32) : 0;
       var o = en3d ? 1 - Math.min(1, Math.max(0, sortie, entree)) : 1;
-      t.style.opacity = o; t.style.visibility = o < 0.02 ? 'hidden' : '';
+      [t, s.querySelector('.assistant')].forEach(function (b, n) { if (!b) return; var v = n ? Math.max(0, 1 - (1 - o) * 3) : o; b.style.opacity = v; b.style.visibility = v < 0.02 ? 'hidden' : ''; });
     });
     var actif = 0; cibles.forEach(function (c, i) { if (c && c.getBoundingClientRect().top < H * 0.5) actif = i; });
     sommaire.forEach(function (a, i) { if (i === actif) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
