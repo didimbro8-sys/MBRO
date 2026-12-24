@@ -147,3 +147,4 @@ h1>span:nth-child(2) b{animation-delay:.09s}h1>span:nth-child(3) b{animation-del
 .accueil-3d .assistant:not(:has(#ast-stop:not([hidden]))) .subs{display:none}
 .accueil-3d .reel-cap{text-wrap:balance}
 .cta-head{min-width:0;grid-template-columns:minmax(0,1fr)}.socials{flex-wrap:wrap;gap:.6rem 1.1rem}
+.accueil-3d .brand{flex:none}@media (max-width:340px){.accueil-3d .nav .in{gap:.6rem}.accueil-3d .nav .in>.pill{padding:.7rem .9rem;font-size:.84rem}}
