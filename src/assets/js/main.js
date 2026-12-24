@@ -142,7 +142,12 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       status.className = 'form-status';
-      if (!form.checkValidity()) { status.textContent = 'Merci de remplir votre nom, un e-mail valide, un message d\'au moins 20 caractères et de cocher la case.'; status.classList.add('err'); return; }
+      if (!form.checkValidity()) {
+        // on dit précisément quoi corriger, et on y emmène le visiteur
+        var aide = { nom: 'Indiquez votre nom.', 'mail-in': 'Vérifiez votre adresse e-mail : elle semble incomplète.', objet: 'Choisissez un objet.', msg: 'Écrivez un message d\'au moins 20 caractères.', rgpd: 'Cochez la case pour que je puisse vous répondre.' };
+        var faux = [].filter.call(form.elements, function (c) { var ko = c.willValidate && !c.checkValidity(); if (c.id in aide) { if (ko) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid'); } return ko; });
+        status.textContent = aide[faux[0].id] || 'Merci de compléter le formulaire.'; status.classList.add('err'); faux[0].focus(); return;
+      }
       if (form.botcheck.checked) return;
       if (form.access_key.value === 'VOTRE_CLE_WEB3FORMS') { status.textContent = 'Le formulaire n\'est pas encore activé. Écrivez-moi sur WhatsApp au +225 01 71 95 45 23.'; status.classList.add('err'); return; }
       var btn = form.querySelector('button[type=submit]'); btn.disabled = true; status.textContent = 'Envoi en cours…';

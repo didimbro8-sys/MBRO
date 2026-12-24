@@ -3,7 +3,7 @@
 <section class="cta g" id="contact" aria-labelledby="t-cta">
   <div class="in">
     <div class="cta-head">
-      <span class="lbl">Vous cherchez un nouveau talent ?</span>
+      <figure class="signature" data-mur="/assets/img/message.svg" data-mur-fin data-relief="1.6" data-angle="-20"><img src="/assets/img/message.svg" alt="" width="1000" height="860" loading="lazy"></figure>
       <h2 id="t-cta" class="rv">Discutons de votre <span class="or">prochain projet</span></h2>
       <div class="contact-line">
         <span class="mail"><span id="mail">{{ courriel }}</span> <button class="copy" type="button" data-copy="mail">Copier</button></span>
@@ -35,7 +35,7 @@
       </select>
       <label for="msg">Votre message</label>
       <textarea id="msg" name="message" required minlength="20" maxlength="3000" rows="5"></textarea>
-      <label class="check"><input type="checkbox" id="rgpd" name="consentement" value="oui" required> J'accepte que mes données servent uniquement à me répondre (<a href="/mentions-legales/">mentions légales</a>).</label>
+      <label class="check"><input type="checkbox" id="rgpd" name="consentement" value="oui" required> <span>J'accepte que mes données servent uniquement à me répondre (<a href="/mentions-legales/">mentions légales</a>).</span></label>
       <button class="pill gold mag" type="submit">Envoyer le message</button>
       <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
     </form>

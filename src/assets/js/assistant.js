@@ -137,7 +137,8 @@
   // Accueil : première phrase affichée tout de suite, puis tentative de parler
   showLine(lines[0].show); highlight(-1);
   var seen = false; try { seen = sessionStorage.getItem('am-assistant') === 'vu'; } catch (e) {}
-  if (seen) { setState('· en ligne'); btn.textContent = '▶ Écouter l\'accueil'; }
+  // Accueil 3D : la voix ne démarre que si le visiteur la demande
+  if (seen || document.body.classList.contains('accueil-3d')) { setState('· en ligne'); btn.textContent = '▶ Écouter l\'accueil'; }
   else {
     setTimeout(function () {
       if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { waitForGesture(); return; }

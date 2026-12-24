@@ -1,42 +1,41 @@
 ---
 layout: base.njk
 og_type: profile
-page_scripts: ["/assets/js/assistant.js"]
+page_css: "/assets/css/accueil-3d.css"
+page_scripts: ["/assets/js/assistant.js", "/assets/js/accueil.js", "/assets/js/mur3d.js"]
 ---
-{#- Accueil : assistant vocal, preuves chiffrées, études de cas, réels, méthode, profil, veille du jour, contact.
-    Textes tirés de « Réglages du site » (site.json), « Mon profil » (profil.json) et des contenus publiés. -#}
+{#- Accueil 3D : un mur de cubes (les pixels du logo) forme le monogramme, chaque réalisation, puis une bulle de message.
+Chaque <figure data-mur="image"> est une étape du mur. Sans 3D (vieux téléphone, animations réduites), l'image s'affiche normalement.
+Textes tirés de « Réglages du site » (site.json), « Mon profil » (profil.json) et des contenus publiés. Scène : scene3d/scene.js -#}
 {%- set mots = site.nom.split(" ") %}
-{%- set roles = (site.titre_hero or site.titre_pro).split(" & ") %}
-{%- set vedette = (collections.realisations | aLaUneDabord) | first %}
-<section class="hero g" id="top" aria-labelledby="t-hero">
-  <div class="aurora" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="in">
-    <div class="hero-text">
-      <span class="status"><b aria-hidden="true"></b>{{ site.ville }} · {{ site.statut or (site.disponibilites | first) }}</span>
-      <h1 id="t-hero" aria-label="{{ site.nom }}">
-        {%- for m in mots %}
-        <span class="line{% if loop.last and mots.length > 2 %} stroke{% endif %}" aria-hidden="true" data-split>{{ m }}</span>
-        {%- endfor %}
-      </h1>
-      <p class="role">{% if roles.length > 1 %}{{ roles[0] }} &amp; <span class="kw">{{ roles[1] }}<svg class="swoosh" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path id="swoosh" d="M4 30 C 90 40, 200 30, 296 6"/></svg></span>{% else %}<span class="kw">{{ roles[0] }}<svg class="swoosh" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path id="swoosh" d="M4 30 C 90 40, 200 30, 296 6"/></svg></span>{% endif %}</p>
+{%- set dossiers = collections.realisations | aLaUneDabord %}
+<canvas id="mur" aria-hidden="true"></canvas>
+
+<nav class="sommaire" aria-label="Sections de la page">
+  <a href="#top"><span>Accueil</span></a><a href="#realisations"><span>Réalisations</span></a><a href="#creations"><span>Réels et créations</span></a><a href="#methode"><span>Méthode</span></a><a href="#profil"><span>Profil</span></a><a href="#veille"><span>Veille</span></a><a href="#contact"><span>Contact</span></a>
+</nav>
+
+<section class="etape ouverture g" id="top" aria-labelledby="t-hero">
+  <div class="fixe"><div class="in">
+    <figure data-mur="/assets/img/monogramme.webp" data-cadre="1.12" data-relief="3" data-angle="-24"><img src="/assets/img/monogramme.webp" alt="Monogramme {{ site.agence }}" width="1000" height="542" fetchpriority="high"></figure>
+    <div class="texte">
+      <h1 id="t-hero" aria-label="{{ site.nom }}">{% for m in mots %}<span aria-hidden="true"><b>{{ m }}</b></span>{% endfor %}</h1>
+      <p class="role">{{ site.titre_hero }}</p>
       <p class="intro">{{ site.presentation }}</p>
       <div class="ctas">
         <a class="pill gold mag" href="#realisations">Voir mes réalisations</a>
         <a class="pill ghost" href="#contact">Discutons de votre projet</a>
       </div>
+      <p class="dispo">{{ site.ville }}. {{ site.statut or (site.disponibilites | first) }}. <button class="lien" id="bascule-3d" type="button" hidden></button></p>
     </div>
     <div class="assistant" id="assistant" role="region" aria-label="Assistant vocal d'accueil">
-      <div class="orb-wrap"><canvas id="orb" aria-hidden="true"></canvas></div>
-      <div class="ast-panel">
-        <p class="ast-head"><b class="live" aria-hidden="true"></b>Assistante {{ site.agence }} <span id="ast-state">· en ligne</span></p>
-        <p class="subs" id="subs" aria-live="polite"></p>
-        <div class="ast-foot">
-          <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <button class="pill gold" id="ast-play" type="button">▶ Écouter l'accueil</button>
-          <button class="round" id="ast-stop" type="button" aria-label="Couper la voix" hidden>■</button>
-        </div>
-        <details class="ast-text"><summary>Lire le message d'accueil</summary>
+      <div class="ast-foot">
+        <button class="pill ghost" id="ast-play" type="button">▶ Écouter l'accueil</button>
+        <button class="round" id="ast-stop" type="button" aria-label="Couper la voix" hidden>■</button>
+        <span id="ast-state" class="sr">· en ligne</span>
+      </div>
+      <p class="subs" id="subs" aria-live="polite"></p>
+      <details class="ast-text"><summary>Lire le message d'accueil</summary>
           {#- Message de l'assistant : une ligne = une phrase prononcée et sous-titrée. data-say = texte des sous-titres lus (chiffres en lettres). La voix vient des enregistrements ElevenLabs (voix « Perle ») rangés dans /assets/audio/accueil/, dans l'ordre des lignes : 01-bonjour ou 01-bonsoir, puis 02 à 08. Si une phrase change, il faut la réenregistrer. -#}
           <ol id="ast-script">
             <li data-say="{salut}, et bienvenue sur le site de M'BRO Israël Ébénézer."><span data-greet>Bonjour</span>, et bienvenue sur le site de M'BRO Israël Ébénézer.</li>
@@ -49,72 +48,48 @@ page_scripts: ["/assets/js/assistant.js"]
             <li>Bonne visite. Et si vous cherchez un nouveau talent, il n'attend que votre message.</li>
           </ol>
         </details>
-      </div>
     </div>
-  </div>
-  <div class="scroll-hint" aria-hidden="true">Défiler</div>
-</section>
-
-<div class="band-wrap" aria-hidden="true"><div class="band"><div class="track-m">
-  {%- for k in [1, 2] %}
-  <span>Stratégie digitale <i></i> Création de contenu <i></i> Community management <i></i> Branding <i></i> Publicité en ligne <i></i> Audit et reporting <i></i></span>
-  {%- endfor %}
-</div></div></div>
-
-{%- if vedette and vedette.data.resultats and vedette.data.resultats.length %}
-<section class="stats g" id="chiffres" aria-labelledby="t-stats">
-  <div class="in">
-    <div class="sec-head">
-      <span class="lbl">Mesuré sur le terrain · {{ vedette.data.title }}, {{ vedette.date | moisAnnee }}</span>
-      <h2 id="t-stats" class="rv">Des résultats, <span class="or">pas des promesses</span></h2>
-    </div>
-    <div class="stat-grid">
-      {%- for r in vedette.data.resultats | batch(4) | first %}
-      {%- set nombre = r.valeur | string | replace(r/[^0-9]/g, "") %}
-      <div class="stat"><strong{% if nombre %} data-count="{{ nombre }}"{% if "%" in r.valeur %} data-suffix=" %"{% endif %}{% endif %}>{{ r.valeur }}</strong><span>{{ r.indicateur }}</span></div>
-      {%- endfor %}
-    </div>
-  </div>
-</section>
-{%- endif %}
-
-{%- set dossiers = collections.realisations | aLaUneDabord %}
-<section class="work" id="realisations" aria-labelledby="t-work">
-  <div class="g"><div class="in top">
-    <div class="sec-head"><span class="lbl">{{ dossiers.length }} étude{% if dossiers.length > 1 %}s{% endif %} de cas</span><h2 id="t-work" class="rv">Des dossiers, <span class="or">une méthode</span></h2></div>
-    <p>Chaque projet suit la grille d'un dossier de communication : contexte, objectif, dispositif, résultats.</p>
   </div></div>
-  <div class="hscroll g"><div class="htrack" id="htrack">
-    {%- for item in dossiers %}
-    {%- set r1 = item.data.resultats | first %}
-    <article class="card">
-      <a class="shot{% if item.data.couverture_paysage %} shot-wide{% endif %}" href="{{ item.url }}">{% if item.data.couverture | localUrl %}<img src="{{ item.data.couverture | localUrl }}" alt="{{ item.data.couverture_alt }}" loading="lazy">{% endif %}</a>
-      <div class="meta"><span>{{ item.data.nature }} · {{ item.date | moisAnnee }}</span>{% if r1 %}<span class="res">{{ r1.valeur }} {{ r1.indicateur | truncate(22, true, "…") }}</span>{% endif %}</div>
-      <h3><a href="{{ item.url }}">{{ item.data.title }}</a></h3>
+</section>
+
+<div id="realisations">
+{%- for item in dossiers %}
+{%- set r1 = item.data.resultats | first %}
+<section class="etape dossier g{% if loop.index is even %} inverse{% endif %}" aria-labelledby="t-d{{ loop.index }}">
+  <div class="fixe"><div class="in">
+    {%- if loop.first and r1 and r1.valeur %}
+    <figure class="large" data-mur data-nombre="{{ r1.valeur }}" data-relief="4" data-angle="-24"><a href="{{ item.url }}" tabindex="-1" aria-hidden="true"><strong class="nombre">{{ r1.valeur }}</strong></a></figure>
+    {%- else %}
+    <figure{% if item.data.couverture_paysage %} class="large"{% endif %} data-mur="{{ item.data.couverture | localUrl }}" data-lisse data-relief="0" data-angle="{{ 13 if loop.index is even else -13 }}"><a href="{{ item.url }}" tabindex="-1" aria-hidden="true"><img src="{{ item.data.couverture | localUrl }}" alt="" loading="lazy"></a></figure>
+    {%- endif %}
+    <div class="texte">
+      <h2 id="t-d{{ loop.index }}"><a href="{{ item.url }}">{{ item.data.title }}</a></h2>
+      <p class="nature">{{ item.data.nature }}, {{ item.date | moisAnnee }}</p>
       <p>{{ item.data.resume | todo | safe }}</p>
-      <ul class="tags">{% for c in item.data.categories | batch(3) | first %}<li>{{ c }}</li>{% endfor %}</ul>
-    </article>
-    {%- endfor %}
+      {%- if item.data.resultats and item.data.resultats.length %}
+      <dl class="mesures">{% for r in item.data.resultats | batch(4) | first %}<div><dt>{{ r.indicateur }}</dt><dd>{{ r.valeur }}</dd></div>{% endfor %}</dl>
+      {%- endif %}
+      <a class="pill ghost" href="{{ item.url }}">Lire l'étude de cas</a>
+    </div>
   </div></div>
 </section>
+{%- endfor %}
+</div>
 
+<div class="plein">
 {% include "instagram.njk" %}
 
 <section class="method g" id="methode" aria-labelledby="t-method">
   <div class="in">
     <div class="head">
-      <span class="lbl">Ma méthode</span>
-      <h2 id="t-method" class="rv">Comprendre <span class="or">avant</span> de produire</h2>
+      <h2 id="t-method">Comprendre avant de produire</h2>
       <p>{{ profil.methode.length }} étapes, toujours dans cet ordre, de l'audit à l'optimisation.</p>
     </div>
-    <div class="steps-wrap" id="steps">
-      <svg class="rail" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 6 100"><line x1="3" y1="0" x2="3" y2="100"/><line class="draw" id="rail" x1="3" y1="0" x2="3" y2="100" pathLength="1"/></svg>
-      <ol class="steps">
-        {%- for m in profil.methode %}
-        <li><span class="n">{{ loop.index | pad }}</span><h3>{{ m.etape }}</h3><p>{{ m.detail }}</p></li>
-        {%- endfor %}
-      </ol>
-    </div>
+    <ol class="pas">
+      {%- for m in profil.methode %}
+      <li><span class="cube" aria-hidden="true"><i>{{ loop.index }}</i><i>{{ loop.index }}</i></span><div><h3>{{ m.etape }}</h3><p>{{ m.detail }}</p></div></li>
+      {%- endfor %}
+    </ol>
   </div>
 </section>
 
@@ -124,7 +99,6 @@ page_scripts: ["/assets/js/assistant.js"]
     <blockquote class="quote rv">{{ profil.citation }}</blockquote>
     <div class="profile-grid">
       <div class="sec-head">
-        <span class="lbl">Mon profil</span>
         <h2 id="t-profile" class="rv">{{ titreProfil[0] }}{% if titreProfil.length > 1 %}, <span class="or">{{ titreProfil[1] }}</span>{% endif %}</h2>
         {%- for p in profil.paragraphes %}<p class="muted">{{ p }}</p>{% endfor %}
       </div>
@@ -136,18 +110,15 @@ page_scripts: ["/assets/js/assistant.js"]
     </div>
     <div class="skills">
       <div class="skill-col">
-        <span class="lbl">Ma formation</span>
-        <h3>Communication des organisations</h3>
+        <h3>Communication des organisations</h3><p class="note">Ma formation</p>
         <ul><li>Plan de communication</li><li>Communication interne</li><li>Communication institutionnelle</li><li>Relations presse et publiques</li><li>Événementiel</li><li>Communication de crise</li></ul>
       </div>
       <div class="skill-col">
-        <span class="lbl">Ma pratique chez {{ site.agence }}</span>
-        <h3>Communication digitale</h3>
+        <h3>Communication digitale</h3><p class="note">Ma pratique chez {{ site.agence }}</p>
         <ul><li>Stratégie digitale</li><li>Création de contenu</li><li>Community management</li><li>Publicité en ligne</li><li>Branding et identité visuelle</li><li>Audit digital et reporting</li><li>Gestion de site web</li></ul>
       </div>
       <div class="skill-col tools">
-        <span class="lbl">Outils du quotidien</span>
-        <ul class="chips">{% for o in profil.outils %}<li>{{ o }}</li>{% endfor %}</ul>
+        <h3>Outils du quotidien</h3><ul class="chips">{% for o in profil.outils %}<li>{{ o }}</li>{% endfor %}</ul>
       </div>
     </div>
   </div>
@@ -157,7 +128,6 @@ page_scripts: ["/assets/js/assistant.js"]
 <section class="profile g" id="cv" aria-labelledby="t-cv">
   <div class="in">
     <div class="sec-head">
-      <span class="lbl">Mon CV</span>
       <h2 id="t-cv" class="rv">Chargé de communication <span class="or">institutionnelle &amp; digitale</span></h2>
       <p class="muted">Titulaire d'un Master en Communication des Organisations &amp; Territoires / Marketing Digital (Bac+5, UCAO-UUA) et fondateur de l'agence AM.Digital, j'accompagne les organisations de la stratégie à l'exécution : communication institutionnelle, ligne éditoriale, création de contenus, animation de communautés sur Facebook, Instagram et TikTok, publicité en ligne et suivi des performances.</p>
       <p class="muted">Une double expérience en agence (AM.Digital) et en institution (stage à l'Observatoire du Service Public, de janvier à juin 2026), deux certificats en Digital Marketing GOMYCODE (2024). Le CV complet est à télécharger en PDF.</p>
@@ -167,11 +137,12 @@ page_scripts: ["/assets/js/assistant.js"]
 </section>
 {%- endif %}
 
+
 {%- set v = collections.veille | first %}
 {%- if v %}
 <section class="veille g" id="veille" aria-labelledby="t-veille">
   <div class="in">
-    <div class="sec-head"><span class="lbl">La veille du jour · {{ v.date | dateFr }}</span><h2 id="t-veille" class="rv">{{ v.data.title }}</h2></div>
+    <div class="sec-head"><h2 id="t-veille" class="rv">{{ v.data.title }}</h2><p class="muted">La veille du jour, {{ v.date | dateFr }}</p></div>
     <div class="veille-grid">
       {% if v.data.couverture | localUrl %}<a class="veille-img" href="{{ v.url }}"><img src="{{ v.data.couverture | localUrl }}" alt="{{ v.data.couverture_alt }}" width="1080" height="1350" loading="lazy"></a>{% endif %}
       <ol class="decisions">
@@ -184,6 +155,8 @@ page_scripts: ["/assets/js/assistant.js"]
   </div>
 </section>
 {%- endif %}
+
+</div>
 
 {% include "contact.njk" %}
 
