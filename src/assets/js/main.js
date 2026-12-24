@@ -19,6 +19,23 @@
     window.addEventListener('scroll', navBg, { passive: true }); navBg();
   }
 
+  // Menu sur téléphone et tablette
+  var burger = $('#burger'), menu = $('#menu');
+  if (nav && burger && menu) {
+    var setMenu = function (open) {
+      nav.classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    };
+    burger.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
+    menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('click', function (e) { if (!nav.contains(e.target)) setMenu(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); burger.focus(); }
+    });
+    window.matchMedia('(min-width: 861px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
+  }
+
   // Pixels or qui s'échappent vers le haut à droite, comme dans le logo
   var cv = $('#pixels');
   if (cv && cv.getContext) {

@@ -50,7 +50,22 @@ h3{text-wrap:balance}
 .nav ul{display:flex;gap:1.8rem;list-style:none;margin:0;padding:0;font-size:.88rem;font-weight:600}
 .nav ul a{text-decoration:none;color:var(--doux)}
 .nav ul a:hover{color:var(--blanc)}
-@media (max-width:860px){.nav nav{display:none}.brand span{display:none}}
+.burger{display:none}
+@media (max-width:860px){
+  .brand span{display:none}
+  .nav .in>.pill{margin-left:auto}
+  .burger{display:grid;place-content:center;gap:7px;width:46px;height:46px;flex:none;padding:0;border:1px solid var(--ligne);border-radius:50%;background:transparent;color:var(--blanc);cursor:pointer}
+  .burger span{display:block;width:20px;height:2px;background:currentColor;transition:transform .25s}
+  .burger[aria-expanded=true] span:first-child{transform:translateY(4.5px) rotate(45deg)}
+  .burger[aria-expanded=true] span:last-child{transform:translateY(-4.5px) rotate(-45deg)}
+  .nav nav{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - 100%);overflow-y:auto;background:var(--a900);border-bottom:1px solid var(--ligne)}
+  .nav.open{background:var(--a900)}
+  .nav.open nav{display:block}
+  .nav nav ul{display:block;padding:.4rem 1.25rem 1.2rem;font-size:1.15rem}
+  .nav nav li+li{border-top:1px solid var(--ligne)}
+  .nav nav a{display:block;padding:.95rem 0;color:var(--blanc)}
+}
+@media (max-width:860px) and (prefers-reduced-motion:reduce){.burger span{transition:none}}
 
 /* accueil */
 .hero{position:relative;min-height:min(100svh,1000px);display:flex;align-items:center;padding-top:calc(7rem + env(safe-area-inset-top,0px));padding-bottom:4rem;overflow:hidden;isolation:isolate}
